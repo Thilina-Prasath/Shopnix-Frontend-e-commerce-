@@ -188,7 +188,8 @@ export default function ProductPage() {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const [searchParams] = useSearchParams();
-  const categoryParam = searchParams.get("category");
+  const categoryParam = searchParams.get("category")?.trim() || "";
+  const subCategoryParam = searchParams.get("subCategory")?.trim() || "";
 
   useEffect(() => {
     async function fetchProducts() {
@@ -196,12 +197,16 @@ export default function ProductPage() {
         setIsLoading(true);
         setError("");
 
-        const url = categoryParam
-          ? `${import.meta.env.VITE_BACKEND_URL}/api/products/category/${categoryParam}`
-          : `${import.meta.env.VITE_BACKEND_URL}/api/products`;
+        let url = `${import.meta.env.VITE_BACKEND_URL}/api/products`;
+        if (categoryParam) {
+          url = `${import.meta.env.VITE_BACKEND_URL}/api/products/category/${encodeURIComponent(categoryParam)}`;
+          if (subCategoryParam) {
+            url += `?subCategory=${encodeURIComponent(subCategoryParam)}`;
+          }
+        }
 
         const res = await axios.get(url);
-        setProducts(res.data);
+        setProducts(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
         console.error(err);
         setError("Failed to load products. Please try again.");
@@ -211,7 +216,7 @@ export default function ProductPage() {
     }
 
     fetchProducts();
-  }, [categoryParam]);
+  }, [categoryParam, subCategoryParam]);
 
   const clearFilters = () => {
     setPriceRange([0, MAX_PRICE]);
@@ -223,6 +228,23 @@ export default function ProductPage() {
 
   const filteredProducts = useMemo(() => {
     let list = [...products];
+
+    if (categoryParam && categoryParam.toLowerCase() !== "footwear") {
+      const targetCategory = categoryParam.toLowerCase();
+      list = list.filter(
+        (product) =>
+          (product.category || "").trim().toLowerCase() === targetCategory,
+      );
+    }
+
+    if (subCategoryParam) {
+      const targetSubCategory = subCategoryParam.toLowerCase();
+      list = list.filter(
+        (product) =>
+          (product.subCategory || "").trim().toLowerCase() ===
+          targetSubCategory,
+      );
+    }
 
     if (searchQuery.trim()) {
       list = list.filter((product) =>
@@ -270,6 +292,8 @@ export default function ProductPage() {
     return list;
   }, [
     products,
+    categoryParam,
+    subCategoryParam,
     searchQuery,
     priceRange,
     selectedSizes,
@@ -279,8 +303,10 @@ export default function ProductPage() {
   ]);
 
   const categoryTitle = categoryParam
-    ? categoryParam.charAt(0).toUpperCase() + categoryParam.slice(1)
-    : "All Products";
+    ? subCategoryParam
+      ? `${categoryParam.charAt(0).toUpperCase() + categoryParam.slice(1)} - ${subCategoryParam}`
+      : categoryParam.charAt(0).toUpperCase() + categoryParam.slice(1)
+    : subCategoryParam || "All Products";
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-zinc-900">

@@ -60,13 +60,17 @@ export default function AddProductPage() {
       "Shoes",
       "Slippers",
     ],
-    Kids: [
-      "Shorts",
-      "T-Shirts",
-      "Shirts",
-      "Hoodies & Sweatshirts",
-      "Jackets",
+    Footwear: [
       "Shoes",
+      "Sneakers",
+      "Casual Shoes",
+      "Formal Shoes",
+      "Sports Shoes",
+      "Boots",
+      "Sandals",
+      "Slippers",
+      "Heels",
+      "Flats",
     ],
     Accessories: [
       "Bags",

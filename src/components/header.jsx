@@ -135,17 +135,20 @@ export default function Header() {
       ],
     },
     {
-      main: "Kids",
-      icon: "🧒",
+      main: "Footwear",
+      icon: "👟",
       color: "#9b6b43",
       subs: [
-        "Shorts",
-        "T-Shirts",
-        "Shirts",
-        "Hoodies & Sweatshirts",
-        "Jackets",
         "Shoes",
-
+        "Sneakers",
+        "Casual Shoes",
+        "Formal Shoes",
+        "Sports Shoes",
+        "Boots",
+        "Sandals",
+        "Slippers",
+        "Heels",
+        "Flats",
       ],
     },
     {
@@ -368,7 +371,7 @@ export default function Header() {
                           </span>
 
                           <Link
-                            to={`/products?category=${cat.main}`}
+                            to={`/products?category=${encodeURIComponent(cat.main)}`}
                             className="ml-auto text-xs font-black flex items-center gap-1 text-[#9b6b43]"
                           >
                             All <FiArrowRight size={11} />
@@ -378,7 +381,7 @@ export default function Header() {
                         {cat.subs.map((sub) => (
                           <Link
                             key={sub}
-                            to={`/products?category=${cat.main}&subCategory=${sub}`}
+                            to={`/products?category=${encodeURIComponent(cat.main)}&subCategory=${encodeURIComponent(sub)}`}
                             className="block px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-[#FAF7F2] hover:text-zinc-950 rounded-2xl transition"
                           >
                             {sub}
@@ -518,7 +521,7 @@ export default function Header() {
                         >
                           <div className="px-3 py-2 space-y-1">
                             <Link
-                              to={`/products?category=${cat.main}`}
+                              to={`/products?category=${encodeURIComponent(cat.main)}`}
                               onClick={() => setSideDrawerOpened(false)}
                               className="block py-2 px-4 text-sm font-bold text-[#9b6b43] rounded-xl hover:bg-white transition"
                             >
@@ -528,7 +531,7 @@ export default function Header() {
                             {cat.subs.map((sub) => (
                               <Link
                                 key={sub}
-                                to={`/products?category=${cat.main}&subCategory=${sub}`}
+                                to={`/products?category=${encodeURIComponent(cat.main)}&subCategory=${encodeURIComponent(sub)}`}
                                 onClick={() => setSideDrawerOpened(false)}
                                 className="block py-2 px-4 text-sm text-zinc-500 hover:text-zinc-950 rounded-xl hover:bg-white transition"
                               >
