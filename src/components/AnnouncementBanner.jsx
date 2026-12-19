@@ -7,23 +7,23 @@ import { FiChevronLeft, FiChevronRight, FiArrowUpRight } from "react-icons/fi";
 const AUTO_PLAY_MS = 5500;
 const EASE = [0.22, 1, 0.36, 1];
 
-const slideVariants = {
+const centerVariants = {
   enter: (direction) => ({
-    x: direction > 0 ? "8%" : "-8%",
+    x: direction > 0 ? 36 : -36,
     opacity: 0,
-    scale: 1.02,
+    scale: 0.985,
   }),
   center: {
     x: 0,
     opacity: 1,
     scale: 1,
-    transition: { duration: 0.65, ease: EASE },
+    transition: { duration: 0.42, ease: EASE },
   },
   exit: (direction) => ({
-    x: direction > 0 ? "-8%" : "8%",
+    x: direction > 0 ? -36 : 36,
     opacity: 0,
-    scale: 0.99,
-    transition: { duration: 0.5, ease: EASE },
+    scale: 0.985,
+    transition: { duration: 0.25, ease: EASE },
   }),
 };
 
@@ -81,92 +81,124 @@ export default function AnnouncementBanner() {
 
   if (isLoading || banners.length === 0) return null;
 
-  const currentBanner = banners[currentIndex];
   const hasMultiple = banners.length > 1;
+  const currentBanner = banners[currentIndex];
+  const prevIndex = (currentIndex - 1 + banners.length) % banners.length;
+  const nextIndex = (currentIndex + 1) % banners.length;
+  const prevBanner = banners[prevIndex];
+  const nextBanner = banners[nextIndex];
   const targetLink = currentBanner.targetLink || "/products";
 
   return (
     <section
-      className="w-full bg-[#FAF7F2] px-3 sm:px-5 lg:px-8 pt-2 pb-5 sm:pb-7"
+      className="w-full bg-[#FAF7F2] px-3 sm:px-5 lg:px-8 pt-1 pb-3 sm:pb-4 overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
       <div className="max-w-7xl mx-auto">
-        {/* Banner Frame */}
-        <div className="relative rounded-2xl sm:rounded-[2rem] overflow-hidden bg-[#f2ebe1] border border-[#e8d9c8]/80 shadow-[0_18px_50px_-22px_rgba(62,40,22,0.28)] group">
-          <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.55/1] min-h-[180px] max-h-[460px] overflow-hidden">
-            <AnimatePresence initial={false} custom={direction} mode="sync">
-              <motion.div
-                key={currentBanner._id || currentIndex}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="absolute inset-0"
-              >
-                {/* Ambient blurred backdrop matching the banner palette */}
-                <img
-                  src={currentBanner.imageUrl}
+        {hasMultiple ? (
+          <div className="relative flex items-center justify-center gap-2.5 lg:gap-4 md:h-[230px] lg:h-[295px] xl:h-[310px] group">
+            {/* Left peeking previous banner */}
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous banner"
+              className="hidden md:block relative flex-1 min-w-[72px] h-[86%] rounded-2xl overflow-hidden border border-[#e8d9c8]/70 shadow-sm cursor-pointer group/prev focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6b43]"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={`prev-${prevBanner._id || prevIndex}`}
+                  src={prevBanner.imageUrl}
                   alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover scale-125 blur-3xl opacity-55 select-none pointer-events-none"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="w-full h-full object-cover object-right scale-[1.03] transition-transform duration-500 group-hover/prev:scale-100"
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[#f6efe6]/30 pointer-events-none"
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-zinc-950/25 group-hover/prev:bg-zinc-950/10 transition-colors" />
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 group-hover/prev:bg-zinc-950 text-zinc-900 group-hover/prev:text-white flex items-center justify-center shadow-lg border border-white/80 transition-all duration-300">
+                <FiChevronLeft size={18} />
+              </span>
+            </button>
+
+            {/* Center active banner — full uncropped artwork, snug fit */}
+            <div className="relative w-full md:w-auto md:h-full md:max-w-[74%] shrink-0 rounded-2xl sm:rounded-[1.75rem] overflow-hidden border border-[#e8d9c8]/80 shadow-[0_18px_44px_-18px_rgba(62,40,22,0.32)] bg-[#f2ebe1]">
+              <AnimatePresence mode="wait" custom={direction} initial={false}>
+                <motion.div
+                  key={currentBanner._id || currentIndex}
+                  custom={direction}
+                  variants={centerVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  className="w-full md:h-full"
+                >
+                  <Link
+                    to={targetLink}
+                    aria-label="View featured offer"
+                    className="block w-full md:h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6b43] focus-visible:ring-inset"
+                  >
+                    <img
+                      src={currentBanner.imageUrl}
+                      alt={currentBanner.title || "Shopnix featured offer"}
+                      className="block w-full h-auto md:w-auto md:h-full md:max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+                    />
+                  </Link>
+                </motion.div>
+              </AnimatePresence>
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-white/60 pointer-events-none"
+              />
+            </div>
+
+            {/* Right peeking next banner */}
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next banner"
+              className="hidden md:block relative flex-1 min-w-[72px] h-[86%] rounded-2xl overflow-hidden border border-[#e8d9c8]/70 shadow-sm cursor-pointer group/next focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6b43]"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={`next-${nextBanner._id || nextIndex}`}
+                  src={nextBanner.imageUrl}
+                  alt=""
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="w-full h-full object-cover object-left scale-[1.03] transition-transform duration-500 group-hover/next:scale-100"
                 />
-
-                {/* Full uncropped banner artwork */}
-                <Link
-                  to={targetLink}
-                  aria-label="View featured offer"
-                  className="relative z-10 flex items-center justify-center w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6b43] focus-visible:ring-inset"
-                >
-                  <img
-                    src={currentBanner.imageUrl}
-                    alt={currentBanner.title || "Shopnix featured offer"}
-                    className="w-full h-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                  />
-                </Link>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Subtle top hairline highlight */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-px bg-white/60 pointer-events-none z-20"
-            />
-
-            {/* Floating prev / next controls */}
-            {hasMultiple && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label="Previous banner"
-                  className="hidden sm:flex absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 items-center justify-center rounded-full bg-white/85 hover:bg-zinc-950 text-zinc-900 hover:text-white backdrop-blur-md border border-[#e8d9c8]/90 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.2)] transition-all duration-300 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:scale-105 cursor-pointer"
-                >
-                  <FiChevronLeft size={20} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label="Next banner"
-                  className="hidden sm:flex absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 items-center justify-center rounded-full bg-white/85 hover:bg-zinc-950 text-zinc-900 hover:text-white backdrop-blur-md border border-[#e8d9c8]/90 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.2)] transition-all duration-300 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:scale-105 cursor-pointer"
-                >
-                  <FiChevronRight size={20} />
-                </button>
-              </>
-            )}
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-zinc-950/25 group-hover/next:bg-zinc-950/10 transition-colors" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 group-hover/next:bg-zinc-950 text-zinc-900 group-hover/next:text-white flex items-center justify-center shadow-lg border border-white/80 transition-all duration-300">
+                <FiChevronRight size={18} />
+              </span>
+            </button>
           </div>
-        </div>
+        ) : (
+          <div className="relative rounded-2xl sm:rounded-[1.75rem] overflow-hidden border border-[#e8d9c8]/80 shadow-[0_18px_44px_-18px_rgba(62,40,22,0.28)] bg-[#f2ebe1] group">
+            <Link
+              to={targetLink}
+              aria-label="View featured offer"
+              className="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6b43] focus-visible:ring-inset"
+            >
+              <img
+                src={currentBanner.imageUrl}
+                alt={currentBanner.title || "Shopnix featured offer"}
+                className="block w-full h-auto max-h-[340px] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              />
+            </Link>
+          </div>
+        )}
 
         {/* Clean control bar below the banner so artwork stays unobstructed */}
-        <div className="mt-3 sm:mt-3.5 px-1 sm:px-2 flex items-center justify-between gap-4">
+        <div className="mt-2 sm:mt-2.5 px-1 sm:px-2 flex items-center justify-between gap-4">
           {hasMultiple ? (
             <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold tracking-[0.18em] text-zinc-400 tabular-nums select-none">
               <span className="text-[#9b6b43]">
@@ -203,8 +235,8 @@ export default function AnnouncementBanner() {
                         : "w-2 sm:w-2.5 bg-zinc-300/90 hover:bg-[#c9a98b]"
                     }`}
                   >
-                    {isActive && (
-                      isPaused ? (
+                    {isActive &&
+                      (isPaused ? (
                         <span className="absolute inset-0 rounded-full bg-[#9b6b43]/70" />
                       ) : (
                         <motion.span
@@ -217,8 +249,7 @@ export default function AnnouncementBanner() {
                             ease: "linear",
                           }}
                         />
-                      )
-                    )}
+                      ))}
                   </button>
                 );
               })}
@@ -227,7 +258,7 @@ export default function AnnouncementBanner() {
 
           <div className="flex items-center gap-2">
             {hasMultiple && (
-              <div className="flex sm:hidden items-center gap-1">
+              <div className="flex md:hidden items-center gap-1">
                 <button
                   type="button"
                   onClick={handlePrev}
