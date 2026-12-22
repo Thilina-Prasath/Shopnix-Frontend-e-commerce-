@@ -1,4 +1,4 @@
-import { Route, Routes, Link, useNavigate } from "react-router-dom";
+import { Route, Routes, Link, useNavigate, useLocation } from "react-router-dom";
 import Header from "../components/header";
 import Sidebar from "../components/sidebar";
 import ProductPage from "./client/productPage";
@@ -9,6 +9,7 @@ import SearchProductPage from "./client/searchProducts";
 import UserReview from "./client/userReview";
 import WishlistPage from "./client/WishlistPage";
 import AnnouncementBanner from "../components/AnnouncementBanner";
+import PopupBanner from "../components/PopupBanner";
 import Footer from "../components/footer";
 
 import React, { useEffect, useState } from "react";
@@ -89,7 +90,7 @@ function FashionHomePage() {
 
   const formatPrice = (price) => {
     const value = Number(price);
-    return Number.isFinite(value) ? `$${value.toFixed(2)}` : "$0.00";
+    return Number.isFinite(value) ? `Rs.${value.toFixed(2)}` : "Rs0.00";
   };
 
   return (
@@ -699,11 +700,18 @@ function FashionHomePage() {
 }
 
 export default function HomePage() {
+  const location = useLocation();
+  const isHomeRoute = location.pathname === "/";
+  const [popupDismissed, setPopupDismissed] = useState(false);
+
   return (
     <div className="w-full min-h-screen flex flex-col bg-white">
       <Header />
       <Sidebar />
-      <AnnouncementBanner />
+      {isHomeRoute && <AnnouncementBanner />}
+      {isHomeRoute && !popupDismissed && (
+        <PopupBanner onClose={() => setPopupDismissed(true)} />
+      )}
       <Chatbot />
 
       <Routes>

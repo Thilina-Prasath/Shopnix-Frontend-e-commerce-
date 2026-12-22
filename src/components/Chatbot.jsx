@@ -17,13 +17,16 @@ export default function Chatbot() {
   const [messages, setMessages] = useState([
     {
       sender: "bot",
-      text: "ආයුබෝවන්! මම Shopnix සහායක. මගෙන් ඕනෑම දෙයක් අසන්න.",
+      text: "Hello! I am the Shopnix assistant. Ask me anything.",
     },
   ]);
 
   const messagesEndRef = useRef(null);
 
-  // අහඹු User ID එකක් සාදා ගැනීම (Rasa හට මතක තබාගැනීම සඳහා)
+  const API_BASE_URL = (
+    import.meta.env.VITE_BACKEND_URL || "http://localhost:3000"
+  ).replace(/\/+$/, "");
+
   const [userId] = useState(() => "user_" + Math.floor(Math.random() * 10000));
 
   useEffect(() => {
@@ -40,28 +43,27 @@ export default function Chatbot() {
     setIsLoading(true);
 
     try {
-      // Rasa REST Webhook එක වෙත පණිවිඩය යැවීම
-      const response = await axios.post(
-        "http://localhost:5005/webhooks/rest/webhook",
-        {
-          sender: userId,
-          message: userMessage,
-        },
-      );
+      const response = await axios.post(`${API_BASE_URL}/api/chat`, {
+        sender: userId,
+        message: userMessage,
+      });
 
-      // Rasa වෙතින් ලැබෙන පිළිතුරු (Array) එකින් එක UI එකට එක් කිරීම
-      if (response.data && response.data.length > 0) {
-        response.data.forEach((botReply) => {
-          setMessages((prev) => [
-            ...prev,
-            { sender: "bot", text: botReply.text },
-          ]);
-        });
-      } else {
-        // Bot ගෙන් හිස් පිළිතුරක් පැමිණියහොත්
+      const validReplies = Array.isArray(response.data)
+        ? response.data.filter((botReply) => botReply?.text)
+        : [];
+
+      if (validReplies.length > 0) {
         setMessages((prev) => [
           ...prev,
-          { sender: "bot", text: "මට එය පැහැදිලි මදි. කරුණාකර නැවත පවසන්න." },
+          ...validReplies.map((botReply) => ({
+            sender: "bot",
+            text: botReply.text,
+          })),
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          { sender: "bot", text: "That is not clear enough to me. Please say it again." },
         ]);
       }
     } catch (error) {
@@ -70,7 +72,7 @@ export default function Chatbot() {
         ...prev,
         {
           sender: "bot",
-          text: "කණගාටුයි, සර්වර් දෝෂයක් මතු විය. Rasa Server එක ධාවනය වන්නේදැයි පරික්ෂා කරන්න.",
+          text: "Sorry, it is not possible to connect to the support service at this moment. Please try again in a little while.",
         },
       ]);
     } finally {
@@ -136,7 +138,7 @@ export default function Chatbot() {
                   }`}
                 >
                   <div
-                    className={`max-w-[85%] sm:max-w-[82%] px-3.5 py-2.5 sm:px-4 sm:py-3 text-[13px] sm:text-sm leading-relaxed rounded-2xl sm:rounded-3xl shadow-sm ${
+                    className={`max-w-[85%] sm:max-w-[82%] px-3.5 py-2.5 sm:px-4 sm:py-3 text-[13px] sm:text-sm leading-relaxed whitespace-pre-line rounded-2xl sm:rounded-3xl shadow-sm ${
                       msg.sender === "user"
                         ? "bg-zinc-950 text-white rounded-br-md"
                         : "bg-white text-zinc-700 rounded-bl-md border border-zinc-100"
