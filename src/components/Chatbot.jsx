@@ -85,7 +85,7 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end">
+    <div className="fixed bottom-[5.75rem] right-3.5 sm:bottom-28 sm:right-5 lg:bottom-6 lg:right-6 z-[9995] flex flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -93,7 +93,7 @@ export default function Chatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.94 }}
             transition={{ duration: 0.25 }}
-            className="w-[calc(100vw-2rem)] sm:w-[92vw] max-w-[390px] h-[min(70dvh,480px)] sm:h-[540px] bg-white rounded-2xl sm:rounded-[2rem] shadow-2xl border border-zinc-100 flex flex-col mb-3 sm:mb-4 overflow-hidden"
+            className="w-[calc(100vw-1.75rem)] sm:w-[92vw] max-w-[390px] h-[min(60dvh,440px)] sm:h-[min(65dvh,520px)] lg:h-[540px] bg-white rounded-2xl sm:rounded-[2rem] shadow-2xl border border-zinc-100 flex flex-col mb-3 sm:mb-4 overflow-hidden"
           >
             <div className="relative bg-zinc-950 p-4 sm:p-5 overflow-hidden">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,#9b6b43,transparent_35%)] opacity-60" />
@@ -195,12 +195,13 @@ export default function Chatbot() {
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-14 h-14 sm:w-16 sm:h-16 bg-zinc-950 rounded-full shadow-2xl flex items-center justify-center text-white hover:bg-[#9b6b43] transition"
+        aria-label={isOpen ? "Close chat assistant" : "Open chat assistant"}
+        className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-zinc-950 rounded-full shadow-2xl flex items-center justify-center text-white hover:bg-[#9b6b43] transition"
       >
         {isOpen ? (
-          <FiX size={22} className="sm:w-6 sm:h-6" />
+          <FiX size={20} className="sm:w-6 sm:h-6" />
         ) : (
-          <FiMessageSquare size={22} className="sm:w-[25px] sm:h-[25px]" />
+          <FiMessageSquare size={20} className="sm:w-[23px] sm:h-[23px] lg:w-[25px] lg:h-[25px]" />
         )}
       </motion.button>
     </div>

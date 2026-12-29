@@ -40,7 +40,7 @@ export default function Footer() {
       {/* Soft warm accent glow */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,#e8b98a_0%,transparent_40%)] opacity-20 pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-8 sm:pb-10">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-24 sm:pb-28 lg:pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10">
           {/* Brand column */}
           <div className="sm:col-span-2 lg:col-span-2">

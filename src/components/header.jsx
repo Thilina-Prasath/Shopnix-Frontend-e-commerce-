@@ -405,7 +405,7 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="h-36 md:h-40" />
+      <div className="h-[5.25rem] md:h-40" />
 
       <AnimatePresence>
         {sideDrawerOpened && (

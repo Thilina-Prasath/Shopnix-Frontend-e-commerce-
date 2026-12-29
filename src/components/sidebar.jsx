@@ -43,7 +43,7 @@ export default function Sidebar() {
 
   return (
     <>
-      <nav className="lg:hidden fixed bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-[9999]">
+      <nav className="lg:hidden fixed bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-[9990]">
         <div className="max-w-md mx-auto bg-white/90 backdrop-blur-2xl border border-white/70 shadow-2xl rounded-[1.5rem] sm:rounded-[2rem] px-1.5 sm:px-2 py-1.5 sm:py-2">
           <div className="flex items-center justify-between">
             {navLinks.map((link) => {
@@ -95,8 +95,6 @@ export default function Sidebar() {
           </div>
         </div>
       </nav>
-
-      <div className="h-20 sm:h-24 lg:hidden" />
     </>
   );
 }
